@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizMaster — Interactive Quiz Challenge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated ambient background blobs -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Confetti canvas for high scores -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Brand Header -->
+    <header class="top-nav">
+      <button id="brand-home-btn" class="brand" type="button" aria-label="Go to QuizMaster Home">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="32" height="32" rx="10" fill="url(#logoGrad)" />
+            <path
+              d="M16 7.5C12.41 7.5 9.5 10.14 9.5 13.4C9.5 15.32 10.52 17.02 12.1 18.08C12.56 18.39 12.85 18.9 12.85 19.46V20.25C12.85 21.08 13.52 21.75 14.35 21.75H17.65C18.48 21.75 19.15 21.08 19.15 20.25V19.46C19.15 18.9 19.44 18.39 19.9 18.08C21.48 17.02 22.5 15.32 22.5 13.4C22.5 10.14 19.59 7.5 16 7.5Z"
+              stroke="white"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path d="M13.75 24.5H18.25" stroke="white" stroke-width="2" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FF6B6B" />
+                <stop offset="0.5" stop-color="#7C3AED" />
+                <stop offset="1" stop-color="#06B6D4" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">Quiz<span class="brand-accent">Master</span></span>
+      </button>
+
+      <div class="nav-pill" id="best-streak-pill" title="Your all-time best score across categories">
+        <span class="pill-dot"></span>
+        <span id="overall-best-text">Best: --</span>
+      </div>
+    </header>
+
+    <!-- ==================== HOME SCREEN ==================== -->
+    <main id="home-screen" class="screen active" aria-labelledby="hero-title">
+      <section class="hero-card glass-panel">
+        <div class="hero-badge">
+          <span class="sparkle" aria-hidden="true">&#10024;</span>
+          Interactive Timed Challenge
+        </div>
+        <h1 id="hero-title" class="hero-title">
+          Test Your Mind with <span class="gradient-text">QuizMaster</span>
+        </h1>
+        <p class="hero-subtitle">
+          Pick a category below, beat the 20-second timer on each question, and climb to a perfect score.
+        </p>
+
+        <div class="feature-chips" aria-label="Quiz highlights">
+          <span class="feature-chip">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" />
+            </svg>
+            20s Per Question
+          </span>
+          <span class="feature-chip">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+              <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm9.707 5.707a1 1 0 00-1.414-1.414L9 12.586l-1.293-1.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+            </svg>
+            10 Questions / Round
+          </span>
+          <span class="feature-chip">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd" />
+            </svg>
+            Instant Explanations
+          </span>
+        </div>
+      </section>
+
+      <section class="category-section" aria-label="Choose a quiz category">
+        <div class="section-heading">
+          <h2>Choose Your Category</h2>
+          <span class="section-hint">Select one to begin</span>
+        </div>
+
+        <div class="category-grid" role="radiogroup" aria-label="Quiz categories">
+          <!-- Python Category -->
+          <button
+            type="button"
+            class="category-card theme-python selected"
+            data-category="python"
+            role="radio"
+            aria-checked="true"
+          >
+            <div class="category-top">
+              <div class="category-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 18 22 12 16 6" />
+                  <polyline points="8 6 2 12 8 18" />
+                </svg>
+              </div>
+              <span class="category-best" data-best-badge="python">Best: --</span>
+            </div>
+            <h3 class="category-name">Python</h3>
+            <p class="category-desc">Data structures, syntax, built-ins, OOP, and clever Pythonic behavior.</p>
+            <div class="category-meta">
+              <span class="meta-tag">10 Questions</span>
+              <span class="selected-indicator">Selected</span>
+            </div>
+          </button>
+
+          <!-- Science Category -->
+          <button
+            type="button"
+            class="category-card theme-science"
+            data-category="science"
+            role="radio"
+            aria-checked="false"
+          >
+            <div class="category-top">
+              <div class="category-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 3h6" />
+                  <path d="M10 3v6l-5.2 8.7A2 2 0 006.5 21h11a2 2 0 001.7-3.3L14 9V3" />
+                  <path d="M7.5 15h9" />
+                </svg>
+              </div>
+              <span class="category-best" data-best-badge="science">Best: --</span>
+            </div>
+            <h3 class="category-name">Science</h3>
+            <p class="category-desc">Physics, chemistry, human biology, and the wonders of outer space.</p>
+            <div class="category-meta">
+              <span class="meta-tag">10 Questions</span>
+              <span class="selected-indicator">Selected</span>
+            </div>
+          </button>
+
+          <!-- General Knowledge Category -->
+          <button
+            type="button"
+            class="category-card theme-gk"
+            data-category="gk"
+            role="radio"
+            aria-checked="false"
+          >
+            <div class="category-top">
+              <div class="category-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="2" y1="12" x2="22" y2="12" />
+                  <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" />
+                </svg>
+              </div>
+              <span class="category-best" data-best-badge="gk">Best: --</span>
+            </div>
+            <h3 class="category-name">General Knowledge</h3>
+            <p class="category-desc">World geography, history, culture, inventions, and everyday trivia.</p>
+            <div class="category-meta">
+              <span class="meta-tag">10 Questions</span>
+              <span class="selected-indicator">Selected</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="start-action-wrap">
+          <button id="start-quiz-btn" class="btn btn-primary btn-lg" type="button">
+            <span>Start Quiz</span>
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+            </svg>
+          </button>
+          <p class="start-subnote" id="selected-category-label">Ready to play: <strong>Python</strong></p>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== QUIZ SCREEN ==================== -->
+    <section id="quiz-screen" class="screen" aria-live="polite" hidden>
+      <div class="quiz-card glass-panel">
+        <!-- Quiz HUD -->
+        <div class="quiz-hud">
+          <div class="hud-left">
+            <button id="quit-quiz-btn" class="btn-icon-text" type="button" title="Return to home">
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+              </svg>
+              Exit
+            </button>
+            <span id="quiz-category-badge" class="quiz-cat-badge">Python</span>
+          </div>
+
+          <div class="hud-right">
+            <div class="hud-stat score-pill" id="score-pill">
+              <span class="hud-label">Score</span>
+              <span class="hud-value" id="current-score">0</span>
+            </div>
+
+            <div class="hud-stat timer-pill" id="timer-pill" aria-label="Time remaining">
+              <svg class="timer-ring" viewBox="0 0 36 36" aria-hidden="true">
+                <circle class="timer-ring-bg" cx="18" cy="18" r="15.5" />
+                <circle class="timer-ring-fill" id="timer-ring-fill" cx="18" cy="18" r="15.5" />
+              </svg>
+              <span class="hud-value timer-text" id="timer-display">20s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-wrapper">
+          <div class="progress-meta">
+            <span id="question-counter">Question 1 of 10</span>
+            <span id="progress-percent">10%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10" id="progress-bar-role">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- Question Body (Animated on transition) -->
+        <div id="question-container" class="question-container">
+          <h2 id="question-text" class="question-text">Loading question...</h2>
+
+          <div id="options-list" class="options-list" role="group" aria-label="Answer choices">
+            <!-- Options injected dynamically -->
+          </div>
+
+          <!-- Feedback & Explanation Banner -->
+          <div id="feedback-banner" class="feedback-banner" hidden>
+            <div class="feedback-header">
+              <span id="feedback-status" class="feedback-status"></span>
+            </div>
+            <p id="feedback-explanation" class="feedback-explanation"></p>
+          </div>
+        </div>
+
+        <!-- Quiz Footer Action -->
+        <div class="quiz-footer">
+          <span class="keyboard-hint">Tip: Press 1–4 to answer, Enter for next</span>
+          <button id="next-question-btn" class="btn btn-primary" type="button" hidden>
+            <span id="next-btn-label">Next Question</span>
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== RESULT SCREEN ==================== -->
+    <section id="result-screen" class="screen" aria-labelledby="result-title" hidden>
+      <div class="result-card glass-panel">
+        <div class="result-header">
+          <span id="result-category-pill" class="quiz-cat-badge">Python</span>
+          <div class="score-ring-wrap">
+            <svg class="score-ring-svg" viewBox="0 0 140 140" aria-hidden="true">
+              <defs>
+                <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38BDF8" />
+                  <stop offset="50%" stop-color="#8B5CF6" />
+                  <stop offset="100%" stop-color="#F43F5E" />
+                </linearGradient>
+              </defs>
+              <circle class="score-ring-track" cx="70" cy="70" r="58" />
+              <circle class="score-ring-progress" id="result-ring-circle" cx="70" cy="70" r="58" />
+            </svg>
+            <div class="score-ring-center">
+              <span class="result-percent" id="result-percent">0%</span>
+              <span class="result-fraction" id="result-fraction">0 / 10</span>
+            </div>
+          </div>
+
+          <div class="result-rank-badge" id="result-rank-badge">Great Job!</div>
+          <h2 id="result-title" class="result-title">Quiz Complete!</h2>
+          <p id="result-subtitle" class="result-subtitle">Here is how you performed in this challenge.</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box stat-correct">
+            <span class="stat-num" id="stat-correct">0</span>
+            <span class="stat-label">Correct</span>
+          </div>
+          <div class="stat-box stat-wrong">
+            <span class="stat-num" id="stat-wrong">0</span>
+            <span class="stat-label">Incorrect</span>
+          </div>
+          <div class="stat-box stat-streak">
+            <span class="stat-num" id="stat-streak">0</span>
+            <span class="stat-label">Best Streak</span>
+          </div>
+          <div class="stat-box stat-time">
+            <span class="stat-num" id="stat-time">0s</span>
+            <span class="stat-label">Total Time</span>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="play-again-btn" class="btn btn-primary btn-lg" type="button">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
+            </svg>
+            <span>Play Again</span>
+          </button>
+
+          <button id="change-category-btn" class="btn btn-secondary btn-lg" type="button">
+            <span>All Categories</span>
+          </button>
+        </div>
+
+        <!-- Expandable Question Review -->
+        <div class="review-section">
+          <button id="toggle-review-btn" class="review-toggle" type="button" aria-expanded="false">
+            <span>Review Your Answers</span>
+            <svg class="chevron-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div id="review-list" class="review-list" hidden></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
